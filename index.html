@@ -70,6 +70,10 @@
   .cardtop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
   .title{font-size:20px;font-weight:800;letter-spacing:-.01em}
   .usage{color:#c5d0d8;font-size:14px;line-height:1.45;margin:10px 0 12px}
+  .thinking-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr));gap:10px;margin-bottom:12px}
+  .thinking-options label{min-width:0;font-size:13px;color:var(--accent)}
+  .thinking-options select{display:block;margin-top:5px;padding:10px 5px;font-size:15px}
+  .thinking-custom{display:block;font-size:13px;margin-bottom:10px}
   .prompt{
     color:var(--muted);font-size:13px;line-height:1.55;
     white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden
@@ -316,7 +320,7 @@ const STARTER = [
     "title": "思考協作",
     "category": "日常協作",
     "usage": "想請 AGY 提供不同觀點、串連知識或挑戰假設時使用。",
-    "prompt": "邀請 AGY 參與目前的思考與討論。\n\n根據問題選擇獨立思考、延續討論或交叉質疑。\n\n重點是發現我們尚未想到的觀點、挑戰既有假設、連結相關知識，以及深化對問題的理解。\n\n不必強求共識，不重複已有觀點，不為了討論而討論。\n\n保留具有價值的原始觀點及重要分歧，區分證據、推論與建議。\n\n允許同步或非同步協作，盡量減少等待及人工管理成本。\n\n除非另有授權，本階段以思考及必要查證為主，不進入實作或部署。"
+    "prompt": "請透過既有授權入口實際邀請 AGY 參與思考，回收完整回答並交叉分析。\n\n指出新觀點、重要分歧及可能改變判斷的證據，區分事實、推論與建議。不強求共識。\n\n可同步或非同步協作，追蹤至交付或真正受阻。僅限思考及指定範圍內的查證，不實作、不部署、不擴權。"
   },
   {
     "id": "reassess-blockers",
@@ -444,6 +448,14 @@ const DISPLAY_ORDER = [
   "ai-collaboration-calibration","loop-diagnosis",
   "small-experiment","subtractive-refactor","lulumi-mission-control","daily-state-delta-auto-missing","global-research-navigator"
 ];
+const THINKING_ID="collaborative-thinking";
+const oldThinkingPrompt="邀請 AGY 參與目前的思考與討論。\n\n根據問題選擇獨立思考、延續討論或交叉質疑。\n\n重點是發現我們尚未想到的觀點、挑戰既有假設、連結相關知識，以及深化對問題的理解。\n\n不必強求共識，不重複已有觀點，不為了討論而討論。\n\n保留具有價值的原始觀點及重要分歧，區分證據、推論與建議。\n\n允許同步或非同步協作，盡量減少等待及人工管理成本。\n\n除非另有授權，本階段以思考及必要查證為主，不進入實作或部署。";
+const thinkingBase=STARTER.find(c=>c.id===THINKING_ID).prompt;
+function upgradeThinking(items){
+  for(const c of items){
+    if(c.id===THINKING_ID && c.prompt===oldThinkingPrompt) c.prompt=thinkingBase;
+  }
+}
 let cards = load();
 let category = "全部";
 let query = "";
@@ -558,6 +570,7 @@ function load(){
           localStorage.setItem(KEY,JSON.stringify(saved));
           localStorage.setItem(DAILY_V3_KEY,"1");
         }
+        upgradeThinking(saved);
         return saved;
       }
     }
@@ -725,6 +738,51 @@ function filtered(){
     return catOk && (!onlyUnused || statTotal(c.id)===0) && (!q || text.includes(q));
   });
 }
+// Keep choices through redraws, never carry history access into a new page load.
+const thinkingChoices={
+  mode:[
+    ["自動選擇","依問題選擇合適的思考方式，尊重下列脈絡限制。"],
+    ["獨立思考","只交代中立問題、限制及允許的事實，不透露我們的結論或偏好的答案。請 AGY 先形成自己的判斷。"],
+    ["延續討論","從尚未解決的問題往下推進，說明下一步如何判斷。"],
+    ["交叉質疑","請 AGY 挑戰待檢驗的主張，提出最強反例及足以改變結論的條件。"]
+  ],
+  scope:[
+    ["L0 最小脈絡","只傳問題與必要限制，若需質疑可把主張寫成問題。不附討論、結論或歷史，不另查資料。"],
+    ["L1 當前討論","僅傳本次討論的必要背景與問題，不另查歷史或外部資料。"],
+    ["L2 精選歷史","由你從已授權資料挑選直接相關的歷史事實、決策與本人修正，附來源及時間，交給 AGY。AGY 不另查資料。"],
+    ["L3 自主查證","提供當前問題與必要背景，讓 AGY 自行唯讀查證直接相關的授權歷史。證據足夠即停，預留時間交付，缺口標為未知。"]
+  ]
+};
+const thinkingState={mode:0,scope:1,custom:false};
+function thinkingControls(c){
+  if(c.id!==THINKING_ID) return "";
+  const optIn=c.prompt===thinkingBase?"":`<label class="thinking-custom"><input type="checkbox" data-custom ${thinkingState.custom?"checked":""}> 將選項加入自訂提示詞</label>`;
+  return optIn+'<div class="thinking-options">'+["mode","scope"].map(key=>
+    `<label>${key==="mode"?"思考方式":"脈絡範圍"}<select data-choice="${key}">
+      ${thinkingChoices[key].map(([name],i)=>`<option value="${i}" ${thinkingState[key]===i?"selected":""}>${esc(name)}</option>`).join("")}
+    </select></label>`
+  ).join("")+'</div>';
+}
+function bindThinking(card,item){
+  const preview=card.querySelector(".prompt");
+  const custom=card.querySelector("[data-custom]");
+  const selects=card.querySelectorAll("[data-choice]");
+  function update(){
+    const active=!custom||custom.checked;
+    for(const select of selects) select.disabled=!active;
+    const [mode,how]=thinkingChoices.mode[thinkingState.mode];
+    const [scope,context]=thinkingChoices.scope[thinkingState.scope];
+    preview.textContent=active
+      ? `思考方式｜${mode}。${how}\n脈絡範圍｜${scope}。${context}\n\n${item.prompt}`
+      : item.prompt;
+  }
+  if(custom) custom.onchange=()=>{thinkingState.custom=custom.checked;update();};
+  for(const select of selects) select.onchange=()=>{
+    thinkingState[select.dataset.choice]=Number(select.value);
+    update();
+  };
+  update();
+}
 function render(){
   if(category!=="全部"&&!categories().includes(category)) category="全部";
   renderChips();
@@ -761,6 +819,7 @@ function render(){
               <span>近 30 天 ${stat30(c.id,keys)} 次</span>
               <span>最後複製：${esc(lastCopied(c.id))}</span>
             </div>
+            ${thinkingControls(c)}
             <div class="prompt">${esc(c.prompt)}</div>
             <div class="cardfooter">
               <button class="copy" data-act="copy">複製</button>
@@ -775,7 +834,8 @@ function render(){
 
   container.querySelectorAll(".card").forEach(card=>{
     const id=card.dataset.id, item=cards.find(x=>x.id===id);
-    card.querySelector('[data-act="copy"]').onclick=()=>copyText(item.id,item.prompt);
+    if(id===THINKING_ID) bindThinking(card,item);
+    card.querySelector('[data-act="copy"]').onclick=()=>copyText(item.id,card.querySelector(".prompt").textContent);
     card.querySelector('[data-act="expand"]').onclick=(e)=>{
       card.classList.toggle("expanded");
       e.currentTarget.textContent=card.classList.contains("expanded")?"收合":"展開";
@@ -813,6 +873,7 @@ form.onsubmit=(e)=>{
     prompt:document.getElementById("prompt").value.trim()
   };
   if(!item.title || !item.prompt) return;
+  if(id===THINKING_ID) thinkingState.custom=false;
   const idx=cards.findIndex(x=>x.id===item.id);
   if(idx>=0) cards[idx]={...cards[idx],...item};
   else { cards.unshift(item); resetView(false); }
@@ -859,6 +920,7 @@ document.getElementById("importFile").onchange=async e=>{
       const starter=STARTER.find(c=>c.id===item.id);
       if(starter && item.category===LEGACY_CATEGORIES[item.id]) item.category=starter.category;
     }
+    upgradeThinking(cleaned);
     const statsHint=importedStats
       ? "備份內含複製紀錄：取代會還原備份統計；合併時相同日期不重複累加。"
       : "舊版卡片陣列不含統計：目前複製紀錄會保留。";
@@ -867,6 +929,7 @@ document.getElementById("importFile").onchange=async e=>{
       const nextStats=replace?importedStats:mergeCopyStats(copyStats,importedStats);
       if(!saveCopyStats(nextStats)) throw new Error("無法儲存複製紀錄，匯入已停止");
     }
+    thinkingState.custom=false;
     if(replace) cards=cleaned;
     else{
       const byId=new Map(cards.map(x=>[x.id,x]));
