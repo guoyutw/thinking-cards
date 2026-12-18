@@ -741,10 +741,10 @@ function filtered(){
 // Keep choices through redraws, never carry history access into a new page load.
 const thinkingChoices={
   mode:[
-    ["自動選擇","依問題選擇合適的思考方式，尊重下列脈絡限制。"],
-    ["獨立思考","只交代中立問題、限制及允許的事實，不透露我們的結論或偏好的答案。請 AGY 先形成自己的判斷。"],
-    ["延續討論","從尚未解決的問題往下推進，說明下一步如何判斷。"],
-    ["交叉質疑","請 AGY 挑戰待檢驗的主張，提出最強反例及足以改變結論的條件。"]
+    ["自動選擇","依問題選擇合適的思考方式，依任務決定新開或沿用相關 AGY 對話。"],
+    ["獨立思考","預設新開 AGY 對話。只交代中立問題、限制及允許的事實，不透露我們的結論或偏好的答案。請 AGY 先形成自己的判斷。"],
+    ["延續討論","優先沿用相關 AGY 對話，從尚未解決的問題往下推進，說明下一步如何判斷。"],
+    ["交叉質疑","預設新開 AGY 對話，提供待檢驗的主張與範圍內的必要證據。請 AGY 挑戰主張，提出最強反例及足以改變結論的條件。"]
   ],
   scope:[
     ["L0 最小脈絡","只傳問題與必要限制，若需質疑可把主張寫成問題。不附討論、結論或歷史，不另查資料。"],
@@ -773,7 +773,7 @@ function bindThinking(card,item){
     const [mode,how]=thinkingChoices.mode[thinkingState.mode];
     const [scope,context]=thinkingChoices.scope[thinkingState.scope];
     preview.textContent=active
-      ? `思考方式｜${mode}。${how}\n脈絡範圍｜${scope}。${context}\n\n${item.prompt}`
+      ? `思考方式｜${mode}。${how}\n脈絡範圍｜${scope}。${context}\n對話選擇｜我明確指定時以我的選擇為準。否則，若舊對話可能帶入超出本次範圍的脈絡，請新開對話。交付時說明實際新開或沿用，以及沿用時繼承的相關背景。\n\n${item.prompt}`
       : item.prompt;
   }
   if(custom) custom.onchange=()=>{thinkingState.custom=custom.checked;update();};
