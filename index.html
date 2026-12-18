@@ -224,8 +224,8 @@ const STARTER = [
     "id": "goal-align",
     "title": "目標對焦",
     "category": "日常協作",
-    "usage": "還在想要解決什麼時，用 Grill Me 挑戰假設。",
-    "prompt": "先只討論，不執行。用自己的話說出我想解決的問題，區分我說過的目標、你推測的需求，以及目前想到的解法。若問題問偏了，請直接挑戰。\n\n用 Grill Me 的方式，每次只問一個最可能改變方向的問題，說明不同答案會影響什麼。能從現有證據查清的先自行核對。已足夠時就停，整理共識、尚未確認的假設與值得做的下一步。"
+    "usage": "還不確定真正的需求時，用 Grill Me 逐一釐清假設與取捨。",
+    "prompt": "先不要執行，陪我深入思考目前的問題。\n\n根據已有脈絡，釐清我真正想達成的目的，\n區分需求、問題、假設與目前想到的解法。\n\n主動挑戰我的假設，指出可能的盲點、\n重要取捨及值得考慮的其他方向。\n如果我問錯了問題，請直接指出來。\n\n一次只問一個最有價值的問題。\n必要時提供你的分析、建議及不同選擇的影響，\n幫助我形成自己的判斷。\n\n能自行查證的資訊優先自行查證，\n不要要求我回答你能取得的事實。\n\n區分我明確表達的需求與你的推論，\n不要將你的建議當成我的決定。\n\n當重要問題已經釐清，就停止追問，\n簡短整理目前的理解、共識與剩餘分歧。"
   },
   {
     "id": "handoff",
@@ -257,10 +257,10 @@ const STARTER = [
   },
   {
     "id": "convergence-check",
-    "title": "收斂檢查",
+    "title": "任務收斂",
     "category": "日常協作",
-    "usage": "討論差不多了，把共識整理成可直接交給 AI 的任務。",
-    "prompt": "先停止延伸，只整理任務，不開始執行。判斷目前是否足以行動，將已確認的共識寫成可直接貼到新對話的一段短指令。\n\n保留目的與要支持的決定、必須交付的成果、能驗收的證據、禁止事項、需我核准的關卡，以及 AI 可自行選擇的方法。需要接續時附原任務識別與必要來源。\n\n不要把建議當成我的要求或授權。只追問會改變交付或權限的關鍵缺口，其餘標示未知。"
+    "usage": "討論差不多了，先確認成果、驗收、邊界與 AI 可自主決定的部分。",
+    "prompt": "停止發散，根據目前討論整理出可執行的任務共識。\n\n先判斷我們是否已經有足夠資訊開始行動，\n避免為了追求完整而持續延伸討論。\n\n請簡潔整理：\n\n1. 目的\n   真正想解決的問題，以及希望取得的價值。\n\n2. 成果\n   必須完成及交付什麼。\n\n3. 驗收\n   如何確認成果正確、有效且符合需求。\n\n4. 邊界\n   不做什麼、不可執行的事項、\n   必須遵守的限制與核准關卡。\n\n5. 自主空間\n   哪些方法、工具與執行細節可以由 AI 自行決定。\n\n區分已確認的共識、你的建議及尚未決定的事項。\n不要自行增加需求、授權或不必要的限制。\n\n只有影響目標、成果或授權的重要缺口才需要追問。\n\n能直接開始時，明確告訴我已具備執行條件。\n本輪只完成收斂，不開始執行。"
   },
   {
     "id": "small-experiment",
@@ -308,8 +308,8 @@ const STARTER = [
     "id": "autonomous-completion",
     "title": "自主推進",
     "category": "日常協作",
-    "usage": "目標與邊界已清楚時，接續原任務直到交付。",
-    "prompt": "依已確認的目標、驗收條件與既有授權，自主選擇方法，持續執行、讀回、修正與驗證，直到整體交付。\n\n可以回報進度，回報後繼續。派工、等待中、階段性成果或已知下一步都不算完成。有背景工作時，追蹤原任務至終態，回收並核對成果。結果不明先對帳，避免重送。\n\n遇阻時在授權內查證、恢復或改用適當方法，繼續其他可做的工作。只有完成驗收、真正受阻、達到實際上限或需要我核准時才停止。未完成時說明具體依據、剩餘工作和下一步。不擴大範圍，不降低驗收標準。"
+    "usage": "目標與授權已清楚時，讓 AI 自選方法、處理阻礙並驗證交付。",
+    "prompt": "依照目前已確認的目標、驗收條件、\n既有授權與專案規範，自主推進至完整交付。\n\n自主選擇合適的方法與工具，\n優先重用已驗證的能力及成功經驗。\n\n持續執行、讀回、審查、修正與驗證，\n並依實際結果調整方法，保持對準原始目標。\n\n遇到阻礙時主動查證、恢復或尋找替代方法。\n部分工作受阻時，繼續其他仍可執行的工作。\n結果不明時先對帳，避免重複執行。\n\n以實際成果判斷是否完成。\n計畫、派工、等待中、階段性成果及已知下一步，\n均不構成整體交付。\n\n中間可以回報進度，回報後繼續執行，\n不要停下來等待我指示下一步。\n\n只有完成整體驗收、真正無法排除的阻礙、\n達到實際執行上限或需要我核准時才停止。\n\n未完成時，說明具體阻礙、證據與剩餘工作。\n\n不擴大範圍，不降低驗收標準，\n不為了持續執行而增加不必要的工作。"
   }
 ];
 const PREVIOUS_DAILY = [
@@ -342,6 +342,30 @@ const PREVIOUS_DAILY = [
     "prompt": "先不要再延伸新的問題。\n\n請 review 我們目前的對話，判斷：\n\n- 哪些問題已經有足夠好的暫時答案\n- 哪些問題真的還缺重要資訊\n- 哪些只是因為還可以繼續問，所以一直延伸\n\n如果目前其實已經足以做下一步，請告訴我現在最值得做的那一個小行動。\n\n不要把「還能繼續研究」誤認成「現在還不能開始」。"
   }
 ];
+const DAILY_V1 = [
+  {
+    "id": "goal-align",
+    "title": "目標對焦",
+    "category": "日常協作",
+    "usage": "還在想要解決什麼時，用 Grill Me 挑戰假設。",
+    "prompt": "先只討論，不執行。用自己的話說出我想解決的問題，區分我說過的目標、你推測的需求，以及目前想到的解法。若問題問偏了，請直接挑戰。\n\n用 Grill Me 的方式，每次只問一個最可能改變方向的問題，說明不同答案會影響什麼。能從現有證據查清的先自行核對。已足夠時就停，整理共識、尚未確認的假設與值得做的下一步。"
+  },
+  {
+    "id": "convergence-check",
+    "title": "收斂檢查",
+    "category": "日常協作",
+    "usage": "討論差不多了，把共識整理成可直接交給 AI 的任務。",
+    "prompt": "先停止延伸，只整理任務，不開始執行。判斷目前是否足以行動，將已確認的共識寫成可直接貼到新對話的一段短指令。\n\n保留目的與要支持的決定、必須交付的成果、能驗收的證據、禁止事項、需我核准的關卡，以及 AI 可自行選擇的方法。需要接續時附原任務識別與必要來源。\n\n不要把建議當成我的要求或授權。只追問會改變交付或權限的關鍵缺口，其餘標示未知。"
+  },
+  {
+    "id": "autonomous-completion",
+    "title": "自主推進",
+    "category": "日常協作",
+    "usage": "目標與邊界已清楚時，接續原任務直到交付。",
+    "prompt": "依已確認的目標、驗收條件與既有授權，自主選擇方法，持續執行、讀回、修正與驗證，直到整體交付。\n\n可以回報進度，回報後繼續。派工、等待中、階段性成果或已知下一步都不算完成。有背景工作時，追蹤原任務至終態，回收並核對成果。結果不明先對帳，避免重送。\n\n遇阻時在授權內查證、恢復或改用適當方法，繼續其他可做的工作。只有完成驗收、真正受阻、達到實際上限或需要我核准時才停止。未完成時說明具體依據、剩餘工作和下一步。不擴大範圍，不降低驗收標準。"
+  }
+];
+const DAILY_V2_KEY = "thinkingCards.daily.v2";
 const DAILY_KEY = "thinkingCards.daily.v1";
 const ARCHIVE_DEFAULTS = ["lulumi-mission-control","daily-state-delta-auto-missing"];
 function unchanged(a,b){
@@ -493,6 +517,16 @@ function load(){
           localStorage.setItem(KEY,JSON.stringify(saved));
           localStorage.setItem(DAILY_KEY,"1");
         }
+        if(!localStorage.getItem(DAILY_V2_KEY)){
+          // Upgrade exact draft defaults only. Preserve hidden flags, edits and deletions.
+          for(const c of saved){
+            if(unchanged(c,DAILY_V1.find(x=>x.id===c.id))){
+              Object.assign(c,STARTER.find(x=>x.id===c.id));
+            }
+          }
+          localStorage.setItem(KEY,JSON.stringify(saved));
+          localStorage.setItem(DAILY_V2_KEY,"1");
+        }
         return saved;
       }
     }
@@ -504,6 +538,7 @@ function load(){
   const initial=organize(structuredClone(STARTER));
   localStorage.setItem(KEY, JSON.stringify(initial));
   localStorage.setItem(DAILY_KEY,"1");
+  localStorage.setItem(DAILY_V2_KEY,"1");
   localStorage.setItem(GROUP_MIGRATION_KEY, "1");
   localStorage.setItem(GLOBAL_RESEARCH_MIGRATION_KEY, "1");
   localStorage.setItem(AI_COLLAB_MIGRATION_KEY, "1");
