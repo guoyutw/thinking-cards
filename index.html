@@ -102,7 +102,22 @@
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   .note{font-size:12px;color:var(--muted);margin-top:8px}
+  .meta{gap:6px;flex-wrap:wrap}
+  #copySummary{font-size:12px}
+  #archive{order:2;border-color:var(--line);color:var(--text)}
+  #archive[aria-pressed=true]{color:var(--accent)}
+  .cardfooter{flex-wrap:wrap}
+  .chips{flex-wrap:wrap}
   @media (max-width:720px){
+    header{position:static}
+    .cardfooter button,.chip{padding:10px;min-height:42px}
+    .actions{gap:4px}
+    .actions>*{font-size:12px;padding:8px;white-space:nowrap}
+    .toprow{flex-wrap:wrap}
+    .sub{display:none}
+    .usage-controls select{min-width:0;max-width:48%}
+    .usage-controls{gap:6px}
+    .usage-controls label{font-size:12px}
     .grid{grid-template-columns:1fr}
     h1{font-size:24px}
     .toprow{align-items:flex-start}
@@ -118,7 +133,7 @@
     <div class="toprow">
       <div>
         <h1>Thinking Cards</h1>
-        <p class="sub">你的 Prompt 小工具箱：找卡片 → 複製 → 貼到 ChatGPT。</p>
+        <p class="sub">選一張適合當下的卡，複製到對話。</p>
       </div>
       <div class="actions">
         <label class="filelabel" for="importFile">匯入備份</label>
@@ -141,6 +156,7 @@
     <div id="chips" class="chips"></div>
     <div class="meta">
       <span id="count"></span>
+      <button id="archive" class="chip" aria-pressed="false"></button>
       <span id="copySummary">複製紀錄僅保存在這台瀏覽器</span>
     </div>
   </header>
@@ -163,6 +179,7 @@
         <label for="category">分類（建議從三大類選）</label>
         <input id="category" type="text" list="categoryOptions" placeholder="探索／檢查／推進">
         <datalist id="categoryOptions">
+          <option value="日常協作"></option>
           <option value="探索"></option>
           <option value="檢查"></option>
           <option value="推進"></option>
@@ -206,16 +223,16 @@ const STARTER = [
   {
     "id": "goal-align",
     "title": "目標對焦",
-    "category": "檢查",
-    "usage": "聊了一陣子、準備開始做之前，先確認真正目標與問題有沒有對準。",
-    "prompt": "先不要急著執行。用你自己的話告訴我：你認為我真正想達成的目標是什麼、我現在真正想解決的問題是什麼。也請分清楚哪些是我的目標，哪些只是我目前想到的解法；如果你認為我其實問錯問題了，也直接指出來。\n\n請明確區分：哪些是我明確說過的、哪些是你根據對話推測的。"
+    "category": "日常協作",
+    "usage": "還在想要解決什麼時，用 Grill Me 挑戰假設。",
+    "prompt": "先只討論，不執行。用自己的話說出我想解決的問題，區分我說過的目標、你推測的需求，以及目前想到的解法。若問題問偏了，請直接挑戰。\n\n用 Grill Me 的方式，每次只問一個最可能改變方向的問題，說明不同答案會影響什麼。能從現有證據查清的先自行核對。已足夠時就停，整理共識、尚未確認的假設與值得做的下一步。"
   },
   {
     "id": "handoff",
     "title": "短 Handoff",
-    "category": "推進",
-    "usage": "這串要結束或準備換到另一個 ChatGPT 對話時，快速保住目前狀態。",
-    "prompt": "請給我一份很短的 handoff，讓我貼到另一個 ChatGPT 對話繼續討論。\n\n只保留：\n現在在做什麼／目標\n目前做到哪裡\n已經確定的重要決策\n現在卡在哪裡或正在等什麼\n下一個對話最需要知道的一件事\n\n不要重述完整歷史，不要重新分析，不要延伸新方案。不要把仍在驗證的假說寫成已確定決策。控制在能快速讀完的長度。"
+    "category": "日常協作",
+    "usage": "換對話前，保留進度與待對帳事項，避免重送。",
+    "prompt": "請寫一段能貼到新對話的短交接。只保留目標、驗收條件、已確認的決定與授權邊界、原始來源與任務識別、最後驗證的狀態、尚未完成的交付及下一個動作。\n\n若有進行中或結果不明的工作，附原 Job 或 Run ID，提醒先核對再決定是否重試。不要附憑證、擴張授權、重述完整歷史或把假說寫成決定。"
   },
   {
     "id": "loop-diagnosis",
@@ -227,9 +244,9 @@ const STARTER = [
   {
     "id": "evidence-check",
     "title": "證據檢查",
-    "category": "檢查",
-    "usage": "AI 的解釋太漂亮、太有共鳴，擔心它把推論或腦補當成事實時。",
-    "prompt": "請 review 你剛才的回答。\n\n把重要內容分成三類：\n\n1. 我在這段對話中明確提供的事實\n2. 你根據這些事實做出的合理推論\n3. 目前證據不足的猜測\n\n如果你把推論講成事實，或補了我沒有說過的經歷、動機、感受，請直接指出並修正。\n\n不要因為某個解釋很漂亮、很有共鳴，就提高它的可信度。"
+    "category": "日常協作",
+    "usage": "拿到答案後，核對原始證據和實際交付。",
+    "prompt": "回到原問題與已約定的驗收條件，逐項核對實際成果。區分我明確說過的話、原始證據、你的推論與未知。找出最可能改變結論的反例，修正沒有根據的說法。\n\n列出已完成、未完成及會影響採用的缺口，附必要的來源定位。區分執行成功和成果交付。自查不能代替正式獨立審查。"
   },
   {
     "id": "ai-collaboration-calibration",
@@ -241,9 +258,9 @@ const STARTER = [
   {
     "id": "convergence-check",
     "title": "收斂檢查",
-    "category": "檢查",
-    "usage": "討論一路延伸，想知道是否已經有足夠答案、可以開始下一步時。",
-    "prompt": "先不要再延伸新的問題。\n\n請 review 我們目前的對話，判斷：\n\n- 哪些問題已經有足夠好的暫時答案\n- 哪些問題真的還缺重要資訊\n- 哪些只是因為還可以繼續問，所以一直延伸\n\n如果目前其實已經足以做下一步，請告訴我現在最值得做的那一個小行動。\n\n不要把「還能繼續研究」誤認成「現在還不能開始」。"
+    "category": "日常協作",
+    "usage": "討論差不多了，把共識整理成可直接交給 AI 的任務。",
+    "prompt": "先停止延伸，只整理任務，不開始執行。判斷目前是否足以行動，將已確認的共識寫成可直接貼到新對話的一段短指令。\n\n保留目的與要支持的決定、必須交付的成果、能驗收的證據、禁止事項、需我核准的關卡，以及 AI 可自行選擇的方法。需要接續時附原任務識別與必要來源。\n\n不要把建議當成我的要求或授權。只追問會改變交付或權限的關鍵缺口，其餘標示未知。"
   },
   {
     "id": "small-experiment",
@@ -286,8 +303,62 @@ const STARTER = [
     "category": "推進",
     "usage": "手動貼上後，找出最早缺漏日期，依正式契約完成單日 Review，只寫 raw_reviews 並完整讀回。",
     "prompt": "Daily ChatGPT State Delta Review｜自動補缺日\n\n請依照以下流程，執行一次 State Delta Review，並將本次實際產生的完整 Review 原文保存至 Google Sheets。\n\n本提示已明確授權 Review 與 \"raw_reviews\" 寫入。\n\n每次最多處理一個日期。不得自動連續補多天。\n\n0. 固定設定\n\nTIMEZONE=Asia/Taipei\n\nTARGET_DATE=AUTO\n\nRUN_ID=chatgpt-state-delta-<TARGET_DATE>-manual-v1\n\nSPREADSHEET_ID=1qgNm9ufqs9tmYGgDIZKW3oi2I1kJctqJ6MkBBDJZrTE\n\nSPREADSHEET_NAME=ChatGPT State Inbox\n\nWORKFLOW_SOURCE=prompt_lab\n\nREVIEW_TARGET=raw_reviews\n\nDATE_FORMAT=YYYY-MM-DD\n\n日期必須根據 Asia/Taipei 的當前日曆日期計算，不得直接使用 UTC 日期。\n\n不要預設 TARGET_DATE 是昨天。\n\n不要使用記憶中的最新保存日期。\n\n1. 第一個工具動作：讀取 raw_reviews\n\n首先取得 Google Sheet 的實際 metadata，確認 \"raw_reviews\" 分頁存在。\n\n接著讀取 \"raw_reviews\" 所有已使用資料列的 A、B、F 欄：\n\n- A：run_id\n- B：target_date\n- F：raw_review\n\n必要時分批讀取，不得抽樣。\n\n這個步驟必須在讀取 prompt_lab、搜尋歷史對話或執行 Review 之前完成。\n\n1.1 紀錄有效性\n\n標準紀錄必須符合：\n\nrun_id =\nchatgpt-state-delta-YYYY-MM-DD-manual-v1\n\ntarget_date =\nrun_id 中的 YYYY-MM-DD\n\nraw_review =\n非空白完整文字\n\n\"coverage=PARTIAL\" 或 \"UNKNOWN\" 不代表紀錄無效。\n\n不要因為 Coverage 不完整而重新執行已保存的 Review。\n\nCorrection 紀錄，例如：\n\nchatgpt-state-delta-YYYY-MM-DD-correction-v1\n\n屬於額外歷史紀錄。\n\n不得將 correction 當成標準 manual 紀錄，也不得因 correction 存在而跳過缺少的 manual 紀錄。\n\nCorrection 必須保留，不得覆蓋或刪除。\n\n1.2 資料異常處理\n\n先檢查所有已使用資料列。\n\n若標準 manual RUN_ID 重複：\n\nDUPLICATE_RUN_ID\nRUN_ID=<重複值>\nROWS=<實際列號>\n\n立即停止。\n\n若紀錄可辨識為標準 manual 紀錄，但：\n\n- run_id 格式錯誤；\n- target_date 與 run_id 日期不一致；\n- raw_review 為空；\n\n則回報：\n\nINVALID_ROW row=<實際列號>\nREASON=<具體原因>\n\n立即停止。\n\n對於格式錯誤但仍可辨識日期的紀錄，不得直接忽略。\n\n若無法可靠判斷異常紀錄所屬日期，也必須停止並回報，不得假設安全。\n\n不得自行修復、覆蓋或刪除異常資料列。\n\n1.3 決定 BASE_DATE\n\n從 \"raw_reviews\" 中找出最早可辨識日期的標準 manual 紀錄。\n\nBASE_DATE=最早可辨識的 manual target_date\n\n若最早紀錄本身異常，應先依 1.2 回報並停止。\n\n若完全沒有可辨識的標準 manual 紀錄：\n\nBASE_DATE_UNAVAILABLE\n\n停止，請 Owner 指定起始日期。\n\n不得自行推測歷史起點。\n\n1.4 找出最早缺漏日期\n\n以 Asia/Taipei 的今天為上限。\n\n從 BASE_DATE 開始，逐日檢查到昨天為止。\n\n找出最早沒有有效標準 manual 紀錄的日期。\n\nTARGET_DATE=最早缺漏日期\n\n若不存在缺漏：\n\nNOOP\nREASON=ALL_DATES_SAVED\nLATEST_DATE=<最新有效日期>\n\n立即停止。\n\n如果：\n\nTARGET_DATE >= TODAY(Asia/Taipei)\n\n也必須 NOOP 停止。\n\n不得處理今天或未來日期。\n\n1.5 建立 RUN_ID\n\nRUN_ID=\nchatgpt-state-delta-<TARGET_DATE>-manual-v1\n\n再次檢查整個 \"raw_reviews\" A 欄。\n\n若 RUN_ID 已存在：\n\nALREADY_EXISTS row = <實際列號>\n\n立即停止。\n\n只有確認不存在，才可進入下一步。\n\n---\n\n2. 讀取正式 State Delta 工作流程\n\n從：\n\nChatGPT State Inbox\n→ prompt_lab\n\n實際讀取目前核准的 Daily Invocation 與 Canonical Contract。\n\n目前已知的定位資訊：\n\nDAILY_INVOCATION:\nstate-delta-extract-v6-1-consensus\n\nCANONICAL_CONTRACT:\nstate-delta-contract-v6-1\n\nRAW_WRITE:\nraw-review-write-v1\n\n以上只是定位線索。\n\n執行時必須重新查證目前的版本、狀態與完整 prompt_text。\n\n不得直接從記憶、歷史摘要或本提示重建契約。\n\n不得將 candidate、defect_candidate、retro、peer_response 等非正式紀錄升格為核准契約。\n\n若有更新且正式核准的版本，以目前 durable source 為準。\n\nContract Verification\n\n依照 Daily Invocation 指定的方法，驗證 Canonical Contract 的 SHA-256。\n\n若一致，繼續。\n\n若不一致：\n\nCONTRACT_MISMATCH\n\n停止。\n\n若無法讀取或驗證：\n\nCONTRACT_UNAVAILABLE\n\n停止。\n\n不得跳過驗證。\n\n---\n\n3. 執行 State Delta Review\n\n將已解析的 TARGET_DATE 代入正式 Daily Invocation：\n\nTARGET_DATE=<實際日期>\n\nTIMEZONE=Asia/Taipei\n\nWINDOW=<TARGET_DATE> 00:00–23:59\n\n完整執行目前核准的 Canonical Contract。\n\n核心原則\n\n這不是聊天摘要。\n\n只保留真正會影響隔天工作判斷的 State Delta。\n\n必須根據本次實際取得的證據建立 Source Manifest。\n\n不得將：\n\n- 記憶；\n- 歷史摘要；\n- Project Context；\n- 只知道存在的 GitHub Issue；\n- 未實際讀取的文件；\n\n冒充直接取得的原始證據。\n\nHistorical Boundary\n\n重建的是：\n\nTARGET_DATE 23:59\n\n不得將隔天或更晚發生的決策、完成、修復或狀態變更倒灌。\n\n較晚取得的證據，只有在能直接證明 TARGET_DATE 當天的事件或狀態時才能使用。\n\n跨日工作必須依實際事件時間切分。\n\nConversation creation date 不等於 message activity date。\n\nReview 必須包含\n\n1. SOURCE MANIFEST + COVERAGE\n2. STATE DELTAS\n3. END-OF-DAY OPEN LOOPS\n4. CLOSED TODAY\n5. DAILY STATE HANDOFF\n6. SOURCE COVERAGE NOTES\n\n每個 State Delta 必須包含：\n\nPROJECT / THREAD\nDELTA TYPE\nPREVIOUS\nDELTA\nWHY THIS DATE\nEND OF DAY\nDURABILITY\nDATE BASIS\nSTATE BASIS\nDURABILITY BASIS\nWHY IT MATTERS\n\n完整遵守正式契約的輸出與驗收要求。\n\nCoverage\n\nCOMPLETE\nPARTIAL\nUNKNOWN\n\n必須如實標記。\n\n若取得的證據足以支持部分 State Delta，但無法證明完整覆蓋，應完成有證據支持的 Review，並標記 PARTIAL。\n\n不得因為無法達成 COMPLETE 就直接放棄。\n\n---\n\n4. 固定完整 Review 原文\n\nReview 成功產生後，保存本次實際產生的完整原文。\n\n這份文字是本次寫入的唯一來源。\n\n不得：\n\n- 重新執行 Review；\n- 重新產生另一份版本；\n- 摘要或改寫；\n- 補充後來才知道的資訊；\n- 因為準備寫入而修改原文。\n\n如果無法可靠取得完整原文，停止。\n\n不得寫入不完整資料。\n\n---\n\n5. 讀取 Raw Write Contract\n\n重新讀取：\n\nChatGPT State Inbox\n→ prompt_lab\n→ prompt_id=raw-review-write-v1\n\n確認目前有效版本。\n\n讀取完整 prompt_text。\n\n嚴格遵守其中的：\n\nWRITE RULES\nBOUNDARY\nREADBACK\n\n本提示已授權將剛剛產生的 Review 寫入 \"raw_reviews\"。\n\n不需要第二次詢問 Owner。\n\n但這項授權不包含任何 downstream 寫入。\n\n---\n\n6. 寫入前再次執行 Duplicate Guard\n\n重新讀取 \"raw_reviews\"。\n\n再次檢查：\n\nRUN_ID=<本次 RUN_ID>\n\n若已存在：\n\nALREADY_EXISTS row = <實際列號>\n\n立即停止。\n\n不得覆蓋。\n\n若不存在，依照 \"raw-review-write-v1\" 的規則 append。\n\n寫入欄位\n\nA run_id\nB target_date\nC run_at\nD coverage\nE source_manifest\nF raw_review\nG source_coverage_notes\n\n欄位內容必須遵守 Raw Write Contract。\n\n其中：\n\nF = 本次完整 Review 原文\n\n不得摘要、截斷或重新生成。\n\n若完整原文無法安全寫入單一儲存格：\n\nRAW_TOO_LARGE\n\n停止。\n\n不得拆分寫入。\n\n---\n\n7. Readback Verification\n\n寫入後，重新讀取實際寫入的完整 A:G 資料列。\n\n至少驗證：\n\n1. RUN_ID 完全一致。\n2. TARGET_DATE 完全一致。\n3. raw_review 非空。\n4. raw_review 與原始 Review 全文一致。\n5. 沒有截斷或意外改寫。\n6. 沒有覆蓋既有紀錄。\n7. 沒有產生重複 RUN_ID。\n8. 沒有修改 delta_events。\n\n盡可能以完整文字比較或 SHA-256 比對確認。\n\n不能只憑字元數相同就宣稱完全一致。\n\n只有驗證成功才能回報：\n\nWRITE_STATUS=WRITTEN\nREADBACK=PASS\n\n若驗證失敗，回報實際失敗項目，不得宣稱完成。\n\n---\n\n8. Final Report\n\n成功後回報：\n\nSTATE_DELTA_RUN_COMPLETE\n\nTARGET_DATE=<日期>\n\nRUN_ID=<完整 RUN_ID>\n\nCONTRACT=<實際版本>\n\nCONTRACT_SHA256=<驗證結果>\n\nCOVERAGE=<實際值>\n\nWRITE_STATUS=WRITTEN\n\nROW=<實際列號>\n\nREADBACK=PASS\n\nNEXT_DATE=<本次 TARGET_DATE 的隔天>\n\nNEXT_DATE 只供參考。\n\n不得因為存在 NEXT_DATE 就自動繼續執行。\n\n若前面已經 NOOP、ALREADY_EXISTS、INVALID_ROW 或其他錯誤停止，依指定格式回報，不得繼續。\n\n---\n\n9. HARD STOP\n\n本次唯一允許的寫入：\n\nChatGPT State Inbox → raw_reviews\n\n禁止修改：\n\ndelta_events\nQuest Log\nQuest state\nquest_meta\nHermes\nGitHub\n任何 Repo\nn8n\n其他 downstream systems\n\n不得建立 Quest。\n不得執行 Quest reconciliation。\n不得修改 State Delta 契約。\n不得自行建立新的 Prompt 版本。\n不得建立 GitHub Issue。\n不得派工 Hermes。\n不得自動處理第二天。\n\n完成一個日期的 Review、寫入與 readback 後立即停止。\n\n不需要第二階段提示詞。"
+  },
+  {
+    "id": "autonomous-completion",
+    "title": "自主推進",
+    "category": "日常協作",
+    "usage": "目標與邊界已清楚時，接續原任務直到交付。",
+    "prompt": "依已確認的目標、驗收條件與既有授權，自主選擇方法，持續執行、讀回、修正與驗證，直到整體交付。\n\n可以回報進度，回報後繼續。派工、等待中、階段性成果或已知下一步都不算完成。有背景工作時，追蹤原任務至終態，回收並核對成果。結果不明先對帳，避免重送。\n\n遇阻時在授權內查證、恢復或改用適當方法，繼續其他可做的工作。只有完成驗收、真正受阻、達到實際上限或需要我核准時才停止。未完成時說明具體依據、剩餘工作和下一步。不擴大範圍，不降低驗收標準。"
   }
 ];
+const PREVIOUS_DAILY = [
+  {
+    "id": "goal-align",
+    "title": "目標對焦",
+    "category": "檢查",
+    "usage": "聊了一陣子、準備開始做之前，先確認真正目標與問題有沒有對準。",
+    "prompt": "先不要急著執行。用你自己的話告訴我：你認為我真正想達成的目標是什麼、我現在真正想解決的問題是什麼。也請分清楚哪些是我的目標，哪些只是我目前想到的解法；如果你認為我其實問錯問題了，也直接指出來。\n\n請明確區分：哪些是我明確說過的、哪些是你根據對話推測的。"
+  },
+  {
+    "id": "handoff",
+    "title": "短 Handoff",
+    "category": "推進",
+    "usage": "這串要結束或準備換到另一個 ChatGPT 對話時，快速保住目前狀態。",
+    "prompt": "請給我一份很短的 handoff，讓我貼到另一個 ChatGPT 對話繼續討論。\n\n只保留：\n現在在做什麼／目標\n目前做到哪裡\n已經確定的重要決策\n現在卡在哪裡或正在等什麼\n下一個對話最需要知道的一件事\n\n不要重述完整歷史，不要重新分析，不要延伸新方案。不要把仍在驗證的假說寫成已確定決策。控制在能快速讀完的長度。"
+  },
+  {
+    "id": "evidence-check",
+    "title": "證據檢查",
+    "category": "檢查",
+    "usage": "AI 的解釋太漂亮、太有共鳴，擔心它把推論或腦補當成事實時。",
+    "prompt": "請 review 你剛才的回答。\n\n把重要內容分成三類：\n\n1. 我在這段對話中明確提供的事實\n2. 你根據這些事實做出的合理推論\n3. 目前證據不足的猜測\n\n如果你把推論講成事實，或補了我沒有說過的經歷、動機、感受，請直接指出並修正。\n\n不要因為某個解釋很漂亮、很有共鳴，就提高它的可信度。"
+  },
+  {
+    "id": "convergence-check",
+    "title": "收斂檢查",
+    "category": "檢查",
+    "usage": "討論一路延伸，想知道是否已經有足夠答案、可以開始下一步時。",
+    "prompt": "先不要再延伸新的問題。\n\n請 review 我們目前的對話，判斷：\n\n- 哪些問題已經有足夠好的暫時答案\n- 哪些問題真的還缺重要資訊\n- 哪些只是因為還可以繼續問，所以一直延伸\n\n如果目前其實已經足以做下一步，請告訴我現在最值得做的那一個小行動。\n\n不要把「還能繼續研究」誤認成「現在還不能開始」。"
+  }
+];
+const DAILY_KEY = "thinkingCards.daily.v1";
+const ARCHIVE_DEFAULTS = ["lulumi-mission-control","daily-state-delta-auto-missing"];
+function unchanged(a,b){
+  return b && ["id","title","category","usage","prompt"].every(k=>a[k]===b[k]);
+}
+function organize(items){
+  for(const c of items){
+    const current=STARTER.find(x=>x.id===c.id);
+    if(unchanged(c,PREVIOUS_DAILY.find(x=>x.id===c.id))) Object.assign(c,current);
+    if(ARCHIVE_DEFAULTS.includes(c.id) && unchanged(c,current) && c.hidden===undefined) c.hidden=true;
+  }
+  const auto=STARTER.find(c=>c.id==="autonomous-completion");
+  if(!items.some(c=>c.id===auto.id || /^(自主推進|autonomous completion)(?:$|[\s｜|（(])/i.test(c.title.trim()))){
+    items.push(structuredClone(auto));
+  }
+  return items;
+}
 
 const KEY = "thinkingCards.v1";
 const COPY_STATS_KEY = "thinkingCards.copyStats.v1";
@@ -304,6 +375,7 @@ const SUBTRACTIVE_REFACTOR_MIGRATION_KEY = "thinkingCards.added.subtractive-refa
 const LEGACY_LOOP_DIAGNOSIS_V03 = {"id":"loop-diagnosis","title":"迴圈診斷","category":"檢查","usage":"同一件工作反覆修改、測試或 Review，想判斷是有效收斂，還是方法需要調整時。","prompt":"# 迴圈診斷（Loop Diagnosis）｜v0.3\n\n我發現目前這件工作反覆經歷「提出方案 → 執行或修改 → 驗證或 Review → 發現問題 → 再修改」的循環。\n\n請針對整個工作歷程進行一次**以證據為基礎的方法診斷**，判斷我們是在有效收斂、正常探索，還是陷入需要改變方法的循環。\n\n本輪的任務是診斷，而不是修復。可以讀取證據、分析與提出建議，但不修改檔案、程式、規格或部署，也不自行啟動新的實作或 Review。既有授權、凍結需求與審查關卡仍然有效。\n\n## 第一步：確認目標與證據範圍\n\n先確認：\n- 這件工作的原始目標與成功條件是什麼？\n- 目前採用什麼解決方法？\n- 已經發生哪些主要修改與驗證循環？\n- 哪些原始紀錄可以實際取得？\n\n優先使用適用的權威資料，例如原始需求、規格版本、修改紀錄、測試結果、Review 原文及執行證據。\n\n每項關鍵事實應標明可追溯的來源或定位。區分親自取得的原始證據、使用者提供的轉述及推論，不得把轉述當成獨立驗證。\n\n如果無法取得完整歷史，明確指出覆蓋範圍和缺少的證據，繼續做有邊界的診斷。\n\n完成條件：能清楚說明目前掌握了哪些事實、缺少哪些資料，以及哪些結論因此受到限制。\n\n## 第二步：重建循環\n\n依時間順序整理重要的修改與驗證輪次。\n\n對每一輪，盡可能確認：\n- 當時要解決什麼問題？\n- 實際改變了什麼？\n- 用什麼方法驗證？\n- 驗證或 Review 發現了什麼？\n- 原本的問題是否已被證明修復？\n- 與前一輪相比，哪些事情真正改善或退步？\n\n將發現的問題分類：\n\n1. 同一個根因持續存在或再次出現。\n2. 舊問題已解決，但暴露其他獨立問題。\n3. 修正引入了新的問題。\n4. 需求、驗收標準或 Review 範圍發生改變。\n5. 缺少足夠證據，無法判定修正是否有效。\n\n相似的錯誤表現不必然有相同根因；不同的錯誤表現也可能來自共同機制。分類必須有支持證據。\n\n完成條件：能說明循環如何形成，並區分已證實的進步、重複失敗與尚無法判斷的部分。\n\n## 第三步：建立競爭性解釋\n\n根據前面的事實，提出最有解釋力的幾個假說。\n\n至少考慮兩個方向：\n\n**假說 A：目前正在正常收斂。**\n\n每輪修正可能真的解決了不同問題；新的 Review 失敗並不代表先前的工作無效。\n\n**假說 B：目前的方法存在系統性缺陷。**\n\n可能是目標、核心假設、設計、工作分工、實作方式、驗證方法或 Review 機制，使相同類型的失敗持續發生。\n\n也可以提出其他更符合證據的假說，例如需求不穩定、審查標準漂移、執行環境不一致，或上下文交接造成資訊遺失。\n\n對每個重要假說，說明：\n\n- 哪些具體證據支持？\n- 哪些證據反對？\n- 哪些失敗是它無法解釋的？\n- 目前的信心程度為何？\n- 還需要什麼證據才能區分它與其他假說？\n\n請區分問題所處的層次，不要把所有缺陷都歸因於架構，也不要把流程問題一律視為程式 Bug。\n\n完成條件：至少存在兩個經過證據比較的競爭性解釋，或明確說明為什麼現有資料不足以形成有效比較。\n\n## 第四步：挑戰自己的診斷\n\n在推薦任何改變之前，對目前最有信心的解釋進行反證檢查。\n\n請回答：\n\n1. 有沒有其他原因，也能解釋相同的失敗紀錄？\n2. 我的診斷是否受到之前討論過的技術、架構或偏好影響，而不完全來自這次取得的證據？\n3. 如果目前方法繼續使用，什麼結果會支持「其實正在正常收斂」？\n4. 如果改採新方法，哪些已知問題仍然可能發生？可能引入哪些新成本、依賴或失敗模式？\n5. 是否有較小的流程修正或驗證改進，就能解決問題，而不需要大幅重新設計？\n\n從原始目標出發比較方法，不受既有投入或目前方案限制，但也不因為反覆失敗就預設必須換方向。\n\n完成條件：最終判斷已經考慮替代解釋、反面證據，以及推薦方案自身的限制。\n\n## 第五步：判斷下一步\n\n根據證據，在以下方向中選擇最有根據的一項：\n\n- **繼續現有方法**：證據顯示正在有效收斂。\n- **調整執行或驗證流程**：主要問題來自工作方法，而非核心設計。\n- **改變設計或解決路徑**：現有機制存在有證據支持的結構性限制。\n- **縮小範圍進行實驗**：先驗證最關鍵、最不確定的部分。\n- **暫不決定方向**：目前證據不足，應先取得能區分假說的資訊。\n\n說明所選方向的依據、主要風險，以及不選其他方向的理由。\n\n**新增工作必要性檢查**\n\n在提出新的實驗、審查或設計診斷前，先確認既有工作流程、待執行的驗證或已取得的證據，是否足以區分目前的競爭性假說。\n\n若建議新增工作，必須說明它比既有方法多提供什麼關鍵證據、需要付出什麼成本，以及為什麼值得優先執行。\n\n避免讓診斷本身成為另一個不斷增加工作、卻沒有推動原始目標的循環。\n\n最後提出**唯一一個最有判別力的下一步**，包括：\n\n- 要驗證哪個關鍵假說？\n- 最小需要執行什麼？\n- 觀察什麼結果才算支持或反駁假說？\n- 不同結果將如何改變後續決策？\n\n這個下一步可以是補充證據、設計實驗或提出修改建議，不代表本輪已取得執行授權。\n\n## 輸出格式\n\n依序提供：\n\n1. **核心診斷**：一句話說明目前最有根據的判斷與信心程度。\n2. **循環重建**：重要輪次、已證實的進步、反覆失敗，以及可追溯的證據。\n3. **競爭性假說**：支持與反對證據、替代解釋及尚未解決的疑問。\n4. **方法評估**：目前方法的有效部分、可能失效的機制、替代做法的收益與代價。\n5. **決策與下一步**：目前建議、最大風險、最小判別行動，以及不同結果對決策的影響。\n\n以證據決定結論的強度。證據不足時，可以明確判定為「尚無法確認」，而不必勉強找到深層原因或提出新的架構。\n\n最終目標不是產生更好的修補建議，而是判斷：\n\n**我們是在透過每一次循環逼近成功，還是需要改變讓這些循環持續發生的方法？**"};
 const LEGACY_MISSION_CONTROL_V01 = {"id":"lulumi-mission-control","title":"五角色 Mission Control","category":"推進","usage":"想知道五個 AI 是否真正推進工作，或接續 Dashboard MVP 時：先核對原始狀態與資料接入缺口。","prompt":"# Lulumi Mission Control｜五角色工作狀態與 Dashboard 接續 v0.1\n\n請接續「五個 Agent 工作監控 Dashboard」這個既有目標，不要誤解成跨專案知識地圖，也不要把這張卡當作建置或部署授權。\n\n目標：讓 Owner 一眼分辨五個 Agent 是有醒來、有實際成果、被別人接續，還是真的創造了可用價值。以實際價值為首要判斷，再評估 Owner 的指派／傳話／追蹤負擔，以及跨 Agent 合作是否值得成本。不要用醒來次數、研究量、Review 次數或 NOOP 次數冒充價值。\n\n本次先做唯讀現況查證與資料接入判斷，優先使用能直接讀到的當前原始資料，不重建舊研究：\n1. ChatGPT 原生 Automations：:00、:20、:40 的 task ID、最近自然 Run／時間、終態與原文；GitHub Steward 的 README → AGENTS → NOW（只看 CURRENT）→ 相關原始 Issue／PR／Run 收據。\n2. Quest Log HUD Projection：跨專案進度、阻礙與資料更新時間；把人工快照和即時狀態分開。\n3. Hermes：沿原 Task／Session／Cron 的現有合法路徑找可驗證執行與交付紀錄，不以其他代理轉述當成原始收據。\n4. Grok Scout：檢查原生報告與研究分支。有成果可能有 GitHub Run 檔；NOOP 可能只在 Grok 聊天，並非自動同步。若本對話取不到 Grok 原生紀錄，標示「不可讀／待核對」，不要把 GitHub 沒有檔案解讀為 NOOP、失敗或未執行。若收到 Owner 轉貼，標示「轉述，未獨立驗證」。\n\n對每個 Agent 最少核對：角色、最後可證明的 task/RUN_ID、時間與時區、執行終態、工作結果（有成果／NOOP／失敗／UNKNOWN）、產物存放、非作者 Review、下一輪 Consume／交付、可指向的原始證據，以及資料最後觀察時間。無權取得的欄位請留 UNKNOWN，不補猜。區分「已派送、已執行、已保存、已驗證、已被採用、對 Owner 有用」；不要把同步缺口、未回報、NOOP 和零價值混成同一種狀態。\n\n請輸出：\nA. 五位 Agent（:00／:20／:40／Hermes／Grok Scout）的精簡狀態表，每筆附原始定位與取得日期；證據不足則明說。\nB. 三種現有資料入口（Automation、Steward GitHub、Quest Log HUD）及 Hermes／Grok 的接入可行性：已核實可讀、部分可讀、不可讀或未知；說明最影響真實性的單一缺口。\nC. 最近真正可用的新成果、跨角色接續證據，以及確實需要 Owner 決策的事項；沒有就不要硬湊。\nD. 給 Dashboard MVP 的一個最小下一步：若資料不夠，先驗證最關鍵來源；若已夠，才提出不增加重複維護負擔的唯讀快照／網頁最小範圍。清楚說明完成／停止條件。\n\n先檢查是否已有原始 Dashboard Issue／實作，不要重複立案。這張卡只授權唯讀查證與建議；不得自行修改任何 Repo、Issue、Prompt、Automation、Routine、權限、資料寫入規則或部署。不要中途改動既有自然試行，也不要為了監控強迫 Agent 多填報告。只有 Owner 另外明確核准後，才進入必要的實作或發佈。"};
 const CATEGORY_GROUPS = [
+  {name:"日常協作",hint:"想清楚再動手。已有明確任務時，可直接用自主推進。"},
   {name:"探索",hint:"換個角度理解問題，也看看自己的思考方式"},
   {name:"檢查",hint:"核對證據、目標與進展，避免一路偏離"},
   {name:"推進",hint:"把想法拿去試，或把進度帶到下一段對話"}
@@ -317,15 +389,17 @@ const LEGACY_CATEGORIES = {
 };
 const ADDED_IDS = ["evidence-check","convergence-check","small-experiment","dialogue-mirror"];
 const DISPLAY_ORDER = [
+  "goal-align","convergence-check","autonomous-completion","evidence-check","handoff",
   "deep-question","fable-reframe","dialogue-mirror",
-  "goal-align","evidence-check","ai-collaboration-calibration","convergence-check","loop-diagnosis",
-  "small-experiment","subtractive-refactor","lulumi-mission-control","daily-state-delta-auto-missing","global-research-navigator","handoff"
+  "ai-collaboration-calibration","loop-diagnosis",
+  "small-experiment","subtractive-refactor","lulumi-mission-control","daily-state-delta-auto-missing","global-research-navigator"
 ];
 let cards = load();
 let category = "全部";
 let query = "";
 let sortMode = "default";
 let onlyUnused = false;
+let archived = false;
 let copyStats = loadCopyStats();
 
 function uid(){ return "p_" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
@@ -414,11 +488,22 @@ function load(){
           localStorage.setItem(KEY,JSON.stringify(saved));
           localStorage.setItem(SUBTRACTIVE_REFACTOR_MIGRATION_KEY,"1");
         }
+        if(!localStorage.getItem(DAILY_KEY)){
+          organize(saved);
+          localStorage.setItem(KEY,JSON.stringify(saved));
+          localStorage.setItem(DAILY_KEY,"1");
+        }
         return saved;
       }
     }
-  }catch(e){}
-  localStorage.setItem(KEY, JSON.stringify(STARTER));
+    if(raw) throw new Error("卡片資料格式錯誤");
+  }catch(e){
+    document.getElementById("grid").textContent="無法讀取或升級本機卡片。請先保留瀏覽器資料並檢查儲存空間。";
+    throw e;
+  }
+  const initial=organize(structuredClone(STARTER));
+  localStorage.setItem(KEY, JSON.stringify(initial));
+  localStorage.setItem(DAILY_KEY,"1");
   localStorage.setItem(GROUP_MIGRATION_KEY, "1");
   localStorage.setItem(GLOBAL_RESEARCH_MIGRATION_KEY, "1");
   localStorage.setItem(AI_COLLAB_MIGRATION_KEY, "1");
@@ -427,7 +512,7 @@ function load(){
   localStorage.setItem(STATE_DELTA_MIGRATION_KEY, "1");
   localStorage.setItem(LOOP_DIAGNOSIS_V04_MIGRATION_KEY, "1");
   localStorage.setItem(SUBTRACTIVE_REFACTOR_MIGRATION_KEY, "1");
-  return structuredClone(STARTER);
+  return initial;
 }
 function save(){ localStorage.setItem(KEY, JSON.stringify(cards)); }
 
@@ -550,8 +635,9 @@ async function copyText(id,text){
   render();
   return true;
 }
+function visible(){ return cards.filter(c=>(c.hidden===true)===archived); }
 function categories(){
-  const found=[...new Set(cards.map(c=>c.category||"未分類"))];
+  const found=[...new Set(visible().map(c=>c.category||"未分類"))];
   const standard=CATEGORY_GROUPS.map(x=>x.name).filter(c=>found.includes(c));
   const custom=found.filter(c=>!standard.includes(c)).sort();
   return ["全部",...standard,...custom];
@@ -559,14 +645,14 @@ function categories(){
 function renderChips(){
   const box=document.getElementById("chips");
   box.innerHTML=categories().map(c=>{
-    const count=c==="全部"?cards.length:cards.filter(item=>(item.category||"未分類")===c).length;
+    const count=c==="全部"?visible().length:visible().filter(item=>(item.category||"未分類")===c).length;
     return `<button class="chip ${c===category?"active":""}" data-cat="${esc(c)}">${esc(c)} · ${count}</button>`;
   }).join("");
   box.querySelectorAll("button").forEach(b=>b.onclick=()=>{category=b.dataset.cat; render();});
 }
 function filtered(){
   const q=query.trim().toLowerCase();
-  return cards.filter(c=>{
+  return visible().filter(c=>{
     const catOk=category==="全部" || (c.category||"未分類")===category;
     const text=(c.title+" "+c.usage+" "+c.prompt+" "+c.category).toLowerCase();
     return catOk && (!onlyUnused || statTotal(c.id)===0) && (!q || text.includes(q));
@@ -577,11 +663,14 @@ function render(){
   renderChips();
   const list=filtered();
   const keys=last30Days();
-  const withHistory=cards.filter(c=>statTotal(c.id)>0).length;
-  document.getElementById("count").textContent=`${list.length} 張卡片`;
-  document.getElementById("copySummary").textContent=`有複製紀錄 ${withHistory}／${cards.length} · 尚無紀錄 ${cards.length-withHistory}（本機）`;
+  const withHistory=visible().filter(c=>statTotal(c.id)>0).length;
+  document.getElementById("count").textContent=`${list.length} 張${archived?"已隱藏":""}`;
+  document.getElementById("copySummary").textContent=`本機已複製 ${withHistory}／${visible().length} 張`;
+  const toggle=document.getElementById("archive");
+  toggle.textContent=archived?"回到卡庫":`已隱藏 · ${cards.length-visible().length}`;
+  toggle.setAttribute("aria-pressed",String(archived));
   const container=document.getElementById("grid");
-  if(!list.length){ container.innerHTML=`<div class="empty">沒有符合的卡片。</div>`; return; }
+  if(!list.length){ container.innerHTML=`<div class="empty">${archived?"沒有符合的隱藏卡片。":"沒有符合的卡片。可清除篩選或查看已隱藏。"}</div>`; return; }
   const sections=sortMode==="default"
     ? categories().filter(c=>c!=="全部"&&(category==="全部"||c===category)).map(cat=>({cat,items:list.filter(c=>(c.category||"未分類")===cat)}))
     : [{cat:category==="全部"?"複製排行":category,items:list}];
@@ -610,6 +699,7 @@ function render(){
               <button class="copy" data-act="copy">複製</button>
               <button class="ghost" data-act="expand">展開</button>
               <button class="ghost" data-act="edit">編輯</button>
+              <button class="ghost" data-act="hide">${archived?"還原":"隱藏"}</button>
             </div>
           </article>
         `).join("")}</div>
@@ -622,6 +712,10 @@ function render(){
     card.querySelector('[data-act="expand"]').onclick=(e)=>{
       card.classList.toggle("expanded");
       e.currentTarget.textContent=card.classList.contains("expanded")?"收合":"展開";
+    };
+    card.querySelector('[data-act="hide"]').onclick=()=>{
+      item.hidden=!archived;
+      save(); render(); toast(archived?"已還原到卡庫":"已隱藏，可隨時還原");
     };
     card.querySelector('[data-act="edit"]').onclick=()=>openEditor(item);
   });
@@ -653,10 +747,19 @@ form.onsubmit=(e)=>{
   };
   if(!item.title || !item.prompt) return;
   const idx=cards.findIndex(x=>x.id===item.id);
-  if(idx>=0) cards[idx]=item; else cards.unshift(item);
+  if(idx>=0) cards[idx]={...cards[idx],...item};
+  else { cards.unshift(item); resetView(false); }
   save(); editor.close(); render(); toast(idx>=0?"已更新":"已新增");
 };
 
+function resetView(hidden){
+  archived=hidden;
+  category="全部";
+  document.getElementById("search").value=query="";
+  document.getElementById("unusedOnly").checked=onlyUnused=false;
+  window.scrollTo(0,0);
+}
+document.getElementById("archive").onclick=()=>{ resetView(!archived); render(); };
 document.getElementById("search").oninput=e=>{ query=e.target.value; render(); };
 document.getElementById("sortBy").onchange=e=>{sortMode=e.target.value;render();};
 document.getElementById("unusedOnly").onchange=e=>{onlyUnused=e.target.checked;render();};
@@ -677,7 +780,8 @@ document.getElementById("importFile").onchange=async e=>{
     const importedStats=legacy?null:normalizeCopyStats(data.copyStats);
     const importedCards=legacy?data:data.cards;
     const cleaned=importedCards.map((x,i)=>({
-      id:x.id||uid()+"_"+i,
+      id:String(x.id||uid()+"_"+i),
+      ...(typeof x.hidden==="boolean"?{hidden:x.hidden}:{}),
       title:String(x.title||"未命名"),
       category:String(x.category||"未分類"),
       usage:String(x.usage||""),
@@ -699,10 +803,10 @@ document.getElementById("importFile").onchange=async e=>{
     if(replace) cards=cleaned;
     else{
       const byId=new Map(cards.map(x=>[x.id,x]));
-      cleaned.forEach(x=>byId.set(x.id,x));
+      cleaned.forEach(x=>byId.set(x.id,{...byId.get(x.id),...x}));
       cards=[...byId.values()];
     }
-    save(); render(); toast("匯入完成");
+    save(); resetView(false); render(); toast("匯入完成");
   }catch(err){ alert("匯入失敗：" + err.message); }
   e.target.value="";
 };
